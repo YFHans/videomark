@@ -1,0 +1,12 @@
+# Git / editor files
+.git/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local archives and scratch output
+*.zip
+*.crx
+*.log

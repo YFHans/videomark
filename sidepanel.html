@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>VideoMark</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header><div><strong>VideoMark</strong><span class="sub">视频想法时间轴</span></div><div><button id="settings-toggle" class="quiet" aria-expanded="false">快捷键</button><button id="history" class="quiet">历史资料库</button><button id="export" class="quiet">导出 Markdown</button></div></header>
+  <main>
+    <section id="settings-panel" class="settings-panel" hidden>
+      <div class="row"><strong>键盘操作</strong><button id="settings-close" class="quiet">收起</button></div>
+      <label>记下想法 <select id="submit-key"><option value="enter">Enter</option><option value="ctrlEnter">Ctrl + Enter</option><option value="shiftEnter">Shift + Enter</option><option value="altEnter">Alt + Enter</option></select></label>
+      <label>在想法中换行 <select id="newline-key"><option value="enter">Enter</option><option value="ctrlEnter">Ctrl + Enter</option><option value="shiftEnter">Shift + Enter</option><option value="altEnter">Alt + Enter</option></select></label>
+      <p id="shortcut-error" class="status" aria-live="polite">两项快捷键可从四种按键中自由选择，但不能相同。</p>
+    </section>
+    <section class="source-card">
+      <div class="row"><span class="eyebrow">当前视频</span><span id="source-kind" class="pill">网页</span></div>
+      <h1 id="video-title">打开一个视频页面，或选择本地录屏</h1>
+      <p id="video-author" class="muted"></p>
+      <p id="video-url" class="muted"></p>
+      <div class="row controls"><button id="open-local" class="secondary">打开本地视频</button><input id="file" type="file" accept="video/*,.mkv,.webm,.mov,.avi"></div>
+      <video id="local-video" controls hidden></video>
+    </section>
+    <section class="editor">
+      <div class="row"><h2>记一条想法</h2><span id="time-label" class="time">--:--</span></div>
+      <textarea id="note-text" rows="4" placeholder="写下这一刻的想法……"></textarea>
+      <div class="row"><input id="tag-input" placeholder="可选标签，例如：团战、失误、灵感"><button id="save" class="primary">记下并继续</button></div>
+      <p id="status" class="status">打开侧栏后会自动识别网页视频；点击“记下”时自动暂停并记录时间。</p>
+    </section>
+    <section class="notes-section"><div class="row"><h2>时间轴</h2><span id="count" class="muted">0 条</span></div><div id="notes" class="notes"></div></section>
+    <footer>笔记保存在此 Edge 浏览器中。导出的 Markdown 可交给 Agent 阅读。</footer>
+  </main>
+  <script src="sidepanel.js"></script>
+</body>
+</html>

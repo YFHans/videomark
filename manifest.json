@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "VideoMark",
+  "version": "0.1.0",
+  "description": "给网页视频和本地录屏添加时间轴想法，并导出 Markdown。",
+  "permissions": ["storage", "activeTab", "scripting", "sidePanel"],
+  "host_permissions": [
+    "https://*.bilibili.com/*", "https://b23.tv/*",
+    "https://*.douyin.com/*", "https://*.iesdouyin.com/*",
+    "https://*.xiaohongshu.com/*", "https://*.xhslink.com/*",
+    "https://www.youtube.com/*", "https://youtu.be/*"
+  ],
+  "action": { "default_title": "打开 VideoMark" },
+  "background": { "service_worker": "background.js" },
+  "side_panel": { "default_path": "sidepanel.html" },
+  "content_scripts": [{
+    "matches": [
+      "https://*.bilibili.com/*", "https://b23.tv/*",
+      "https://*.douyin.com/*", "https://*.iesdouyin.com/*",
+      "https://*.xiaohongshu.com/*", "https://*.xhslink.com/*",
+      "https://www.youtube.com/*", "https://youtu.be/*"
+    ],
+    "js": ["content.js"],
+    "all_frames": true,
+    "match_about_blank": true,
+    "run_at": "document_idle"
+  }]
+}
