@@ -1,117 +1,113 @@
 # VideoMark
 
-> 视频看得正投入时，按下暂停，记下这一刻的想法。之后可以回到这个时间点，也可以把轻量笔记交给 AI Agent。
+> 看视频时，把当下的想法记在时间轴上。回顾时一键回到对应位置，也可以把笔记分享给另一台电脑或 AI Agent。
 >
-> Pause a video, capture a thought at that moment, and return to it later—or share the lightweight notes with an AI agent.
+> Capture a thought while watching, keep it on the video timeline, and return to that moment later. Share notes with another computer or an AI agent.
 
 [简体中文](#中文) · [English](#english)
 
 ## 中文
 
-### 为什么做 VideoMark
+### VideoMark 是什么
 
-看视频时冒出的想法很容易消失。VideoMark 把想法和视频时间点放在一起，让回顾、搜索和交给 Agent 整理都更直接。
+VideoMark 是一个浏览器扩展，帮助你在观看视频时快速记录想法。笔记与视频时间点关联，可在历史资料库中搜索、回看、备份和分享。
 
-### 功能
+### 0.1.1 功能
 
-- 在 Microsoft Edge 侧栏旁看视频、记想法，尽量不打断观看思路。
-- 为想法保存时间点和可选标签；可编辑、删除，并从笔记跳回视频对应位置。
-- 视频历史只显示记过想法的视频；按日期浏览视频或笔记，也可搜索标题、作者、想法和标签。
-- 单个视频可导出 Markdown；也可按日期或当前筛选结果导出 ZIP。
-- 可打开本地录屏做笔记。视频留在本机，不会被复制进笔记或上传。
+- 本版本重点适配 **B 站**。历史笔记按 BV 号和分 P 关联，打开历史视频或笔记可回到对应视频和时间点。
+- 可在 **Microsoft Edge 和 Google Chrome** 侧栏中使用。
+- 输入想法时记录当下时间；保存笔记不会暂停视频。
+- 笔记支持标签、编辑、删除、搜索和按日期浏览。
+- 可导出 Agent 易读的 Markdown；可导出可导入 VideoMark 的分享 ZIP。
+- 支持本地录屏笔记。视频文件本身始终留在本机。
 
-0.1.0 只支持文字想法；语音记录、转录和视频剪辑/生成暂不包含在此版本中。
-
-### 支持范围
-
-- 浏览器：Windows 上的 Microsoft Edge。
-- 网页视频：B 站、小红书、抖音和 YouTube。平台页面和播放器会变化；若无法自动读取时间，可手动输入。
-- 本地视频：由 Edge 读取用户选择的本地文件。文件移动后可能需要重新定位或重新授权。
+语音记录、转录和视频剪辑/生成不在 0.1.1 范围内。其他网站可能仍有未完成的适配，本版本不承诺其稳定性。
 
 ### 安装
 
-本项目尚未上架 Edge 扩展商店，当前通过开发人员模式安装：
+VideoMark 尚未上架浏览器扩展商店。Windows 上可手动安装：
 
-1. 从 [Releases 发布页](https://github.com/YFHans/videomark/releases) 下载并解压 VideoMark 0.1.0；如果尚未发布，可先下载本仓库 ZIP 并解压。
-2. 在 Edge 地址栏打开 `edge://extensions`，开启“开发人员模式”。
-3. 点击“加载解压缩的扩展”，选择解压后的 VideoMark 文件夹（里面应直接能看到 `manifest.json`）。
-4. 打开支持的视频页面，点击 Edge 工具栏上的 VideoMark 图标打开侧栏。
+1. 从 [Releases 发布页](https://github.com/YFHans/videomark/releases) 下载 `VideoMark-0.1.1.zip` 并解压。若发布包尚未上传，可从 GitHub 仓库下载 ZIP 并解压。
+2. 打开扩展管理页：Edge 输入 `edge://extensions`；Chrome 输入 `chrome://extensions`。
+3. 打开“开发人员模式”（Developer mode）。
+4. 选择“加载解压缩的扩展”（Load unpacked），选择解压后的文件夹。所选文件夹中应直接能看到 `manifest.json`。
+5. 在浏览器扩展菜单中固定 VideoMark，打开 B 站视频，再点 VideoMark 图标打开侧栏。
 
 ### 快速使用
 
-1. 打开网页视频，或在侧栏选择本地录屏。
-2. 想记下一个想法时点“记一条”；播放器可读取时会暂停并带入当前时间。也可以手动改时间。
-3. 写下想法，可选标签，然后保存。默认 `Ctrl+Enter` 保存，`Shift+Enter` 换行；快捷键可在设置中调整。
-4. 在历史资料库搜索或按日期找到视频/笔记，点击时间点返回对应位置。
-5. 导出单个 Markdown，或将所选日期/筛选结果打包为 ZIP。
+1. 打开 B 站视频并打开 VideoMark 侧栏。
+2. 点想法输入框开始记想法；VideoMark 记录输入框聚焦时的视频时间，不会暂停视频。
+3. 写下想法，可选填标签，然后用设置中的保存快捷键提交。快捷键可在设置里调整。
+4. 在历史资料库按日期、视频或笔记查找；点视频标题、封面或笔记时间点回到视频。
+5. 使用“备份资料”保存恢复文件，或用“导出可分享资料 ZIP”分享选中的笔记。
 
-### 数据与隐私
+### 本机保存、备份与分享
 
-笔记保存在当前 Edge 配置文件的本地扩展存储中，不会自动同步到云端。Markdown 和 ZIP 只包含文本、视频链接或本地视频引用，不包含视频文件。卸载扩展或清理浏览器数据前，请先导出需要保留的笔记。
+笔记会自动保存在当前浏览器配置文件中，浏览器重启和正常更新后仍可读取。不同电脑、Edge 与 Chrome、不同浏览器配置之间不会自动同步。
 
-### 帮助与反馈
+- **本地自动备份**：在历史资料库连接一个本机 JSON 文件，扩展会将资料镜像到该文件。浏览器可能要求重新授权。
+- **恢复备份**：“备份资料”生成 JSON 文件，包含笔记、视频信息和快捷键；在另一台电脑安装扩展后，可用“导入分享包 / 恢复备份”恢复。
+- **分享 ZIP**：包含 Markdown 和 VideoMark 可导入的结构化笔记数据。接收者安装扩展后导入，视频卡片和笔记会合并到他的资料库中。
 
-使用中遇到问题或有改进建议，请到本仓库的 [Issues](https://github.com/YFHans/videomark/issues) 提交，并尽量注明 Edge 版本、视频平台、页面类型和复现步骤。请勿附上私人视频、笔记或登录信息。
+备份与分享包不包含录屏文件或本地文件授权。跨电脑导入本地录屏笔记后，需要在接收电脑重新选择对应视频文件。网页封面依赖原网站链接时，来源链接失效可能导致封面无法显示。导入会合并资料，不会删除接收者已有笔记。
 
-### 维护者
+### 隐私与反馈
 
-由 [YFHans](https://github.com/YFHans) 维护。当前可先通过 Issues 报告问题或提出功能建议。
+VideoMark 不会上传你的笔记或本地视频。反馈问题请到 [GitHub Issues](https://github.com/YFHans/videomark/issues)，并注明浏览器版本、B 站页面类型和复现步骤；请勿附上私人视频、笔记或登录信息。
 
-### 许可证
+### 维护者与许可证
 
-当前尚未选择软件许可证。仓库可以公开浏览和 fork，但还没有授予他人使用、修改或再发布代码的许可证；确定后会在此处更新。
+由 [YFHans](https://github.com/YFHans) 维护。当前尚未选择软件许可证；仓库可公开浏览和 fork，但暂未授予使用、修改或再发布代码的许可证。
 
 ## English
 
-### Why VideoMark
+### What is VideoMark?
 
-Ideas that come up while watching a video are easy to lose. VideoMark keeps each thought next to its timestamp, making it easier to revisit, search, and hand notes to an AI agent.
+VideoMark is a browser extension for capturing thoughts while watching videos. Each note is linked to a video timestamp, so you can find it later, jump back, create backups, or share it with an AI agent.
 
-### Features
+### Features in 0.1.1
 
-- Take notes in the Microsoft Edge sidebar alongside the video, with minimal interruption.
-- Attach a timestamp and optional tag to each thought. Edit or delete notes, then jump back to the corresponding moment.
-- Video history includes only videos with notes. Browse videos or notes by date, and search titles, creators, thoughts, and tags.
-- Export one video's notes as Markdown, or export a date/search selection as a ZIP archive.
-- Take notes on local recordings. Video files stay on your computer and are not copied into notes or uploaded.
+- **Bilibili is the focus of this release.** History entries are matched by BV ID and part number; opening a video or note from history returns to the matching video and timestamp.
+- Works in the sidebars of **Microsoft Edge and Google Chrome**.
+- Captures the video time when you focus the thought field. Saving a note does not pause playback.
+- Add tags, edit or delete notes, search, and browse by date.
+- Export Agent-readable Markdown or a share ZIP that can be imported into VideoMark.
+- Take notes on local recordings. Video files stay on your computer.
 
-Version 0.1.0 supports text notes only. Voice capture, transcription, and video editing/generation are not included yet.
-
-### Support
-
-- Browser: Microsoft Edge on Windows.
-- Web video sites: Bilibili, Xiaohongshu, Douyin, and YouTube. Site layouts and players can change; enter the timestamp manually when automatic reading is unavailable.
-- Local videos: opened from a file you select in Edge. If the file is moved, you may need to locate it again or grant access again.
+Voice capture, transcription, and video editing/generation are outside the scope of 0.1.1. Other websites may still have incomplete adapters and are not covered by this release's stability promise.
 
 ### Install
 
-VideoMark is not listed in the Edge Add-ons store yet. Install it in developer mode:
+VideoMark is not listed in the browser extension stores yet. On Windows:
 
-1. Download and extract VideoMark 0.1.0 from the [Releases page](https://github.com/YFHans/videomark/releases). If no release is available yet, download and extract the repository ZIP.
-2. Open `edge://extensions` and enable **Developer mode**.
-3. Select **Load unpacked** and choose the extracted VideoMark folder. You should see `manifest.json` directly inside it.
-4. Open a supported video page and select the VideoMark icon in the Edge toolbar to open the sidebar.
+1. Download and extract `VideoMark-0.1.1.zip` from the [Releases page](https://github.com/YFHans/videomark/releases). If the release asset is not available yet, download and extract the ZIP from the repository.
+2. Open `edge://extensions` in Edge or `chrome://extensions` in Chrome.
+3. Enable **Developer mode**.
+4. Select **Load unpacked** and choose the extracted folder. `manifest.json` must be directly inside the selected folder.
+5. Pin VideoMark from the Extensions menu, open a Bilibili video, and select the VideoMark icon to open the sidebar.
 
 ### Quick start
 
-1. Open a web video, or choose a local recording from the sidebar.
-2. Select **Add thought** when you want to capture an idea. If the player exposes its time, VideoMark pauses and fills in the current timestamp; you can also enter a time manually.
-3. Write your thought, optionally add a tag, and save. The defaults are `Ctrl+Enter` to save and `Shift+Enter` for a new line; both shortcuts are configurable.
-4. Search or browse the history by date. Select a timestamp to return to that moment.
-5. Export a single Markdown file or a ZIP for the selected date/search results.
+1. Open a Bilibili video and open the VideoMark sidebar.
+2. Focus the thought field to capture the current video time. VideoMark does not pause playback.
+3. Write a thought, optionally add a tag, and submit with the save shortcut configured in Settings.
+4. Search or browse history by date. Select a video title, cover, or note timestamp to return to it.
+5. Use **Back up data** for a recovery file or **Export share ZIP** to share selected notes.
 
-### Data and privacy
+### Local storage, backups, and sharing
 
-Notes are stored locally in the current Edge profile's extension storage and are not synced to the cloud. Markdown and ZIP exports contain text and video links or local file references, never the video itself. Export any notes you want to keep before uninstalling the extension or clearing browser data.
+Notes are saved in the current browser profile and remain available across browser restarts and normal extension updates. They do not sync automatically between computers, between Edge and Chrome, or between browser profiles.
 
-### Help and feedback
+- **Local auto backup:** Connect a JSON file in History to keep a second local copy. The browser may ask you to grant file access again.
+- **Restore backup:** **Back up data** creates a JSON file with notes, video metadata, and shortcut settings. Install VideoMark on another computer and use **Import share package / Restore backup** to restore it.
+- **Share ZIP:** Includes Markdown and structured VideoMark note data. After the recipient installs the extension and imports the ZIP, the video cards and notes are merged into their library.
 
-Report bugs or suggest improvements in [GitHub Issues](https://github.com/YFHans/videomark/issues). Include your Edge version, video site, page type, and reproduction steps when possible. Do not attach private videos, notes, or sign-in information.
+Backups and share packages do not contain recording files or local file permissions. Local recordings must be selected again on the receiving computer. Web cover images may stop appearing if their source links become unavailable. Import merges data and does not delete the recipient's existing notes.
 
-### Maintainer
+### Privacy and feedback
 
-Maintained by [YFHans](https://github.com/YFHans). For now, please use GitHub Issues to report bugs or suggest features.
+VideoMark does not upload your notes or local videos. Report issues in [GitHub Issues](https://github.com/YFHans/videomark/issues). Include your browser version, Bilibili page type, and reproduction steps. Do not attach private videos, notes, or sign-in information.
 
-### License
+### Maintainer and license
 
-No software license has been selected yet. The repository can be viewed and forked, but no license has been granted for others to use, modify, or redistribute the code. This section will be updated when a license is chosen.
+Maintained by [YFHans](https://github.com/YFHans). No software license has been selected yet; the repository is public to view and fork, but no license is granted to use, modify, or redistribute the code.
