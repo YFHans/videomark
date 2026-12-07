@@ -1,5 +1,19 @@
 # 更新记录 / Changelog
 
+## 0.1.2 — 2026-12-07
+
+### 中文
+
+- 开始记录、保存和编辑笔记时，VideoMark 不会暂停视频。连着记多条时，保留光标即可直接输入下一条，时间点从下一条开始输入时记录。
+- 侧栏分别显示浏览器保存和本地 JSON 备份状态。文件写完后显示更新时间，待更新、写入失败和需要重新授权时有对应提示。
+- 普通打开视频页时保留播放器位置。主动点击笔记时间点仍可跳回对应位置。
+
+### English
+
+- Starting, saving, or editing a note leaves playback uninterrupted. When the field stays focused, the next note captures its timestamp as soon as you start typing.
+- The sidebar shows browser saves and local JSON backup status separately. It displays the backup time after the file is written, with separate messages for pending writes, failures, and renewed permission.
+- Opening a video normally preserves its playback position. Selecting a note timestamp still jumps to that moment.
+
 ## 0.1.1 — 2026-12-03
 
 ### 中文

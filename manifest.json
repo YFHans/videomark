@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "VideoMark",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "为 B 站视频记录时间轴想法，支持本机备份与分享。",
   "permissions": ["storage", "activeTab", "scripting", "sidePanel"],
   "host_permissions": [

@@ -25,10 +25,11 @@
       <div class="row"><h2>记一条想法</h2><span id="time-label" class="time">--:--</span></div>
       <textarea id="note-text" rows="4" placeholder="写下这一刻的想法……"></textarea>
       <div class="row"><input id="tag-input" placeholder="可选标签，例如：团战、失误、灵感"><button id="save" class="primary">记下并继续</button></div>
-      <p id="status" class="status">打开侧栏后会自动识别网页视频；点击“记下”时自动暂停并记录时间。</p>
+      <p id="status" class="status" role="status">打开侧栏后会自动识别网页视频。开始记录时会记住播放时间，视频照常播放。</p>
+      <p class="status backup-status"><span id="local-backup-status" role="status">正在检查本地备份…</span> <a id="local-backup-link" href="history.html" target="_blank" rel="noopener" hidden>去设置</a></p>
     </section>
     <section class="notes-section"><div class="row"><h2>时间轴</h2><span id="count" class="muted">0 条</span></div><div id="notes" class="notes"></div></section>
-    <footer>笔记保存在此 Edge 浏览器中。导出的 Markdown 可交给 Agent 阅读。</footer>
+    <footer>笔记保存在当前浏览器中。导出的 Markdown 可交给 Agent 阅读。</footer>
   </main>
   <script src="portable-backup.js"></script><script src="sidepanel.js"></script>
 </body>

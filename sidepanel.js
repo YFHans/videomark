@@ -1,5 +1,5 @@
 const $ = id => document.getElementById(id);
-const state = { source: null, localUrl: null, videos: [], editingId: null, thoughtStart: null, settings: {submitKey:"ctrlEnter",newlineKey:"shiftEnter"} };
+const state = { source: null, localUrl: null, videos: [], editingId: null, thoughtStart: null, draftRevision: 0, saving: false, settings: {submitKey:"ctrlEnter",newlineKey:"shiftEnter"} };
 const key = source => source?.kind === "local" ? `local:${source.id}` : `web:${canonicalVideoUrl(source?.url || "")}${source?.videoId?`#${source.videoId}`:""}`;
 const localDate = () => {const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;};
 const fmt = seconds => {
@@ -108,7 +108,7 @@ function showSource() {
   $("source-kind").textContent = s?.kind === "local" ? "本地录屏" : "网页";
   $("local-video").hidden = s?.kind !== "local";
   const video = $("local-video");
-  if (s?.kind === "local" && state.localUrl) video.src = state.localUrl;
+  if (s?.kind === "local" && state.localUrl && video.src !== state.localUrl) video.src = state.localUrl;
   renderNotes();
 }
 function currentRecord() {
@@ -122,43 +122,77 @@ async function persist(record) {
   if (idx < 0) state.videos.unshift(record); else state.videos[idx] = record;
   await chrome.storage.local.set({videos:state.videos});
 }
-async function activeTime() {
-  if (state.source?.kind === "local") return {time:$("local-video").currentTime || 0,ok:true};
-  if (!state.tabId) return null;
-  return pageCommand(state.tabId,"probe");
+async function activeTime(source, tabId) {
+  if (source.kind === "local") return {time:$("local-video").currentTime || 0,ok:true};
+  return tabId ? pageCommand(tabId,"probe") : null;
 }
-async function beginThought(){
-  if(state.editingId||!state.source)return;
-  const sourceKey=key(state.source);if(state.thoughtStart?.sourceKey===sourceKey)return;
-  const tabId=state.tabId;let result;
-  if(state.source.kind==="local")result={ok:true,time:$("local-video").currentTime||0};
-  else if(tabId)result=await pageCommand(tabId,"probe");
-  if(!result?.ok||!Number.isFinite(Number(result.time))){status("暂时读不到视频时间；继续写也可以，保存时会再读取。",true);return;}
-  if(sourceKey!==key(state.source)||tabId!==state.tabId)return;
-  state.thoughtStart={sourceKey,time:Number(result.time),startedAt:new Date().toISOString()};
-  $("time-label").textContent=fmt(state.thoughtStart.time);
-  status(`想法起点已锁定在 ${fmt(state.thoughtStart.time)}。`,false);
+function beginThought() {
+  const {source, tabId, thoughtStart} = state;
+  if (state.editingId || !source) return null;
+  const sourceKey = key(source);
+  if (thoughtStart && (thoughtStart.hasDraft || (thoughtStart.sourceKey === sourceKey && thoughtStart.tabId === tabId))) return thoughtStart;
+  const thought = {sourceKey, tabId, hasDraft: false};
+  state.thoughtStart = thought;
+  thought.ready = activeTime(source, tabId).then(result => {
+    if (state.thoughtStart !== thought || sourceKey !== key(state.source) || tabId !== state.tabId) return null;
+    if (!result?.ok || !Number.isFinite(result.time)) {
+      if (!thought.hasDraft) state.thoughtStart = null;
+      status("暂时读不到视频时间；继续写也可以，保存时会再读取。",true);
+      return null;
+    }
+    $("time-label").textContent = fmt(result.time);
+    status(`想法起点已锁定在 ${fmt(result.time)}。`,false);
+    return result.time;
+  });
+  return thought;
+}
+function onDraftInput() {
+  const text = $("note-text").value, tag = $("tag-input").value;
+  state.draftRevision++;
+  if (!state.editingId) {
+    if (text.trim() || tag.trim()) {
+      const thought = beginThought();
+      if (thought) thought.hasDraft = true;
+    } else {
+      state.thoughtStart = null;
+    }
+  }
+  chrome.storage.local.set({draft:{text,tag}});
 }
 async function saveNote() {
+  if (state.saving) return;
+  state.saving = true;
+  try {
+    await saveCurrentNote();
+  } catch {
+    status("暂时无法保存，请重试。",true);
+  } finally {
+    state.saving = false;
+  }
+}
+async function saveCurrentNote() {
   const text = $("note-text").value.trim();
   if (!text) { status("先写下一条想法。",true); return; }
   if (!state.source) { status("先连接网页视频或打开本地录屏。",true); return; }
-  const sourceKey=key(state.source),lockedStart=!state.editingId&&state.thoughtStart?.sourceKey===sourceKey?state.thoughtStart:null;
-  if(!state.editingId&&state.thoughtStart&&state.thoughtStart.sourceKey!==sourceKey){status("这段草稿是在另一个视频上开始的。请切回原视频再保存，避免把想法记错视频。",true);return;}
-  let result = await activeTime();
-  if(state.source.kind==="web"&&result?.ok&&result.paused!==true){const paused=await pageCommand(state.tabId,"pause");if(paused?.ok)result={...result,...paused,time:result.time};}
+  const tag = $("tag-input").value.trim();
+  const {source, tabId, draftRevision, editingId} = state;
+  const sourceKey = key(source);
+  const thought = editingId ? null : beginThought();
+  if (thought && thought.sourceKey !== sourceKey) { status("这段草稿是在另一个视频上开始的。请切回原视频再保存，避免把想法记错视频。",true); return; }
+  const [lockedStart, result] = await Promise.all([thought?.ready, activeTime(source, tabId)]);
+  const expectedBili = isBilibiliUrl(source.url) ? bilibiliIdentity(source.url) : "";
+  const actualBili = expectedBili && result?.ok ? bilibiliIdentity(result.url) : "";
+  if (sourceKey !== key(state.source) || tabId !== state.tabId || (actualBili && expectedBili !== actualBili)) {
+    status("视频已切换，草稿仍在输入框。请切回原视频再保存。",true);
+    return;
+  }
+  if (state.editingId !== editingId) return;
+  const locked = lockedStart != null;
   if(state.source.kind==="web"&&!result?.ok&&(state.source.url||"").match(/douyin|iesdouyin/)){status("正在切换或加载抖音视频。想法保留在输入框里，识别到当前视频后再保存，避免记到上一条。",true);return;}
-  let time = lockedStart?.time ?? result?.time;
-  if (time == null) {
-    if(lockedStart){time=lockedStart.time;}
-    else {
+  let time = lockedStart ?? result?.time;
+  if (time == null || (state.source.kind === "web" && result?.ok === false && !locked)) {
     const manual = prompt("暂时无法读取播放器时间。请输入时间，例如 01:23 或 00:01:23：");
     if (manual == null || !/^\d{1,2}:\d{2}(:\d{2})?$/.test(manual.trim())) { status("没有保存：请输入有效时间点。",true); return; }
-    time = parseTime(manual.trim());
-    }
-  } else if (state.source.kind === "web" && result?.ok === false && !lockedStart) {
-    const manual = prompt("暂时无法读取播放器时间。请输入时间，例如 01:23：");
-    if (manual == null || !/^\d{1,2}:\d{2}(:\d{2})?$/.test(manual.trim())) return;
     time = parseTime(manual.trim());
   }
   if(state.editingId){const prior=currentRecord()?.notes?.find(n=>n.id===state.editingId);const revised=prompt("调整这条笔记的时间点（例如 01:23）：",fmt(prior?.time??time));if(revised==null)return;if(!/^\d{1,2}:\d{2}(:\d{2})?$/.test(revised.trim())){status("时间格式不正确。",true);return;}time=parseTime(revised.trim());}
@@ -168,18 +202,22 @@ async function saveNote() {
   if (result?.url) record.url = result.url;
   record.date ||= localDate();
   record.notes ||= [];
-  if(state.editingId){const old=record.notes.find(n=>n.id===state.editingId);if(old){old.text=text;old.tag=$("tag-input").value.trim();old.time=time;old.manual=!result?.ok&&state.source.kind==="web";old.updatedAt=new Date().toISOString();}state.editingId=null;$("save").textContent="记下并继续";}else record.notes.push({id:crypto.randomUUID(),time,manual:!result?.ok&&!lockedStart&&state.source.kind==="web",text,tag:$("tag-input").value.trim(),createdAt:new Date().toISOString()});
+  if(state.editingId){const old=record.notes.find(n=>n.id===state.editingId);if(old){old.text=text;old.tag=tag;old.time=time;old.manual=!result?.ok&&state.source.kind==="web";old.updatedAt=new Date().toISOString();}state.editingId=null;$("save").textContent="记下并继续";}else record.notes.push({id:crypto.randomUUID(),time,manual:!result?.ok&&!locked&&state.source.kind==="web",text,tag,createdAt:new Date().toISOString()});
   await persist(record);
-  $("note-text").value = ""; $("tag-input").value = "";
-  await chrome.storage.local.set({draft:{text:"",tag:""}});
-  state.thoughtStart=null;
-  $("time-label").textContent = fmt(time); status(result?.ok===false?`已保存起点 ${fmt(time)}。`:"已保存到本机。",result?.ok===false); renderNotes();
+  if (state.draftRevision === draftRevision) {
+    state.thoughtStart = null;
+    $("note-text").value = ""; $("tag-input").value = "";
+    $("time-label").textContent = fmt(time);
+    status("已保存到浏览器。",false);
+    await chrome.storage.local.set({draft:{text:"",tag:""}});
+  }
+  renderNotes();
 }
 function status(text,error) { $("status").textContent=text; $("status").style.color=error?"#a45145":"#71805d"; }
 function renderNotes() {
   const record = currentRecord(), notes = (record?.notes || []).slice().sort((a,b)=>a.time-b.time);
   $("count").textContent = `${notes.length} 条`;
-  $("notes").innerHTML = notes.length ? notes.map(n=>`<article class="note"><div class="note-head"><button class="note-time" aria-label="跳回视频 ${fmt(n.time)}" title="跳回视频 ${fmt(n.time)}" data-seek="${n.time}">▶ ${fmt(n.time)} <span>跳转</span></button>${n.tag?`<span class="tag">${esc(n.tag)}</span>`:""}</div><div class="note-text">${esc(n.text)}</div><div class="note-actions"><button data-edit="${esc(n.id)}">编辑</button><button data-delete="${esc(n.id)}">删除</button></div></article>`).join("") : '<div class="empty">还没有标记。暂停视频，记下此刻的想法。</div>';
+  $("notes").innerHTML = notes.length ? notes.map(n=>`<article class="note"><div class="note-head"><button class="note-time" aria-label="跳回视频 ${fmt(n.time)}" title="跳回视频 ${fmt(n.time)}" data-seek="${n.time}">▶ ${fmt(n.time)} <span>跳转</span></button>${n.tag?`<span class="tag">${esc(n.tag)}</span>`:""}</div><div class="note-text">${esc(n.text)}</div><div class="note-actions"><button data-edit="${esc(n.id)}">编辑</button><button data-delete="${esc(n.id)}">删除</button></div></article>`).join("") : '<div class="empty">还没有标记。看到有想法的地方，就在旁边记一句。</div>';
 }
 async function seek(time) {
   if (state.source?.kind === "local") { const v=$("local-video"); v.currentTime=time; v.play(); return; }
@@ -201,15 +239,15 @@ async function saveSettings(changed){const submit=$("submit-key").value,newline=
 $("submit-key").addEventListener("change",()=>saveSettings("submitKey"));$("newline-key").addEventListener("change",()=>saveSettings("newlineKey"));
 $("history").addEventListener("click",()=>chrome.tabs.create({url:chrome.runtime.getURL("history.html")}));
 $("note-text").addEventListener("focus",beginThought);$("tag-input").addEventListener("focus",beginThought);
-$("note-text").addEventListener("input",()=>chrome.storage.local.set({draft:{text:$("note-text").value,tag:$("tag-input").value}}));
+$("note-text").addEventListener("input",onDraftInput);
 const shortcutMatches=(e,key)=>e.key==="Enter"&&((key==="enter"&&!e.ctrlKey&&!e.shiftKey&&!e.altKey)||(key==="ctrlEnter"&&e.ctrlKey&&!e.shiftKey&&!e.altKey)||(key==="shiftEnter"&&e.shiftKey&&!e.ctrlKey&&!e.altKey)||(key==="altEnter"&&e.altKey&&!e.ctrlKey&&!e.shiftKey));
-$("note-text").addEventListener("keydown",e=>{if(e.key!=="Enter"||e.repeat)return;if(shortcutMatches(e,state.settings.newlineKey)){e.preventDefault();const el=e.currentTarget,start=el.selectionStart,end=el.selectionEnd;el.setRangeText("\n",start,end,"end");el.dispatchEvent(new Event("input",{bubbles:true}));return;}if(shortcutMatches(e,state.settings.submitKey)){e.preventDefault();saveNote();}});
-$("tag-input").addEventListener("input",()=>chrome.storage.local.set({draft:{text:$("note-text").value,tag:$("tag-input").value}}));
+$("note-text").addEventListener("keydown",e=>{if(e.key!=="Enter"||e.repeat||e.isComposing||e.keyCode===229)return;if(shortcutMatches(e,state.settings.newlineKey)){e.preventDefault();const el=e.currentTarget,start=el.selectionStart,end=el.selectionEnd;el.setRangeText("\n",start,end,"end");el.dispatchEvent(new Event("input",{bubbles:true}));return;}if(shortcutMatches(e,state.settings.submitKey)){e.preventDefault();return saveNote();}});
+$("tag-input").addEventListener("input",onDraftInput);
 $("open-local").addEventListener("click",chooseLocalFile);
 $("file").addEventListener("change",e=>{const f=e.target.files?.[0];if(f)useLocalFile(f);});
 $("notes").addEventListener("click",async e=>{
   const seekButton=e.target.closest("[data-seek]"); if(seekButton){await seek(Number(seekButton.dataset.seek));return;}
-  const edit=e.target.closest("[data-edit]");if(edit){const rec=currentRecord(),note=rec.notes.find(n=>n.id===edit.dataset.edit);if(note){state.editingId=note.id;$("note-text").value=note.text;$("tag-input").value=note.tag||"";$("time-label").textContent=fmt(note.time);$("save").textContent="保存修改";status(`编辑中：${fmt(note.time)}。保存时可修改时间点。`,false);}return;}
+  const edit=e.target.closest("[data-edit]");if(edit){if(state.saving)return;const rec=currentRecord(),note=rec.notes.find(n=>n.id===edit.dataset.edit);if(note){state.thoughtStart=null;state.editingId=note.id;$("note-text").value=note.text;$("tag-input").value=note.tag||"";$("time-label").textContent=fmt(note.time);$("save").textContent="保存修改";status(`编辑中：${fmt(note.time)}。保存时可修改时间点。`,false);}return;}
   const del=e.target.closest("[data-delete]");if(del){const rec=currentRecord();rec.notes=rec.notes.filter(n=>n.id!==del.dataset.delete);await persist(rec);renderNotes();}
 });
 $("export").addEventListener("click",()=>{

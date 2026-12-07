@@ -46,7 +46,9 @@
   };
   const info = video => {const source=identity(video);return {ok:true,time:video.currentTime||0,title:title(video),url:source.url,videoId:source.videoId,duration:video.duration||null,thumbnail:thumbnail(video),author:author()};};
   const jumpFromHistory = () => {
-    const u=new URL(location.href),target=Number(u.searchParams.get("videomark_seek"));if(!Number.isFinite(target))return;
+    const u=new URL(location.href),requested=u.searchParams.get("videomark_seek");
+    if (!requested?.trim()) return;
+    const target=Number(requested);if(!Number.isFinite(target))return;
     u.searchParams.delete("videomark_seek");history.replaceState(null,"",u.href);let tries=0;
     const seek=()=>{const v=getVideo();if(v&&v.readyState>=1){try{const end=Number.isFinite(v.duration)?v.duration:Infinity,point=Math.max(0,Math.min(end,target));v.currentTime=point;if(Math.abs(v.currentTime-point)<1||tries>8)return;}catch{}}if(++tries<80)setTimeout(seek,250)};seek();
   };
@@ -55,10 +57,7 @@
     if(message?.type!=="videomark:command")return;
     const video=getVideo();if(!video){reply({ok:false,error:"当前页面还没有可读取的播放器。"});return;}
     if(message.command==="probe")reply(info(video));
-    else if(message.command==="capture"){reply({...info(video),paused:video.paused});}
     else if(message.command==="seek"){video.currentTime=Math.max(0,Math.min(video.duration||Infinity,Number(message.time)||0));reply({ok:true});}
-    else if(message.command==="play"){video.play().then(()=>reply({ok:true})).catch(()=>reply({ok:false}));return true;}
-    else if(message.command==="pause"){video.pause();if(!video.paused)video.pause();reply({ok:true,paused:video.paused});}
   });
   jumpFromHistory();
   watchPageChanges();
